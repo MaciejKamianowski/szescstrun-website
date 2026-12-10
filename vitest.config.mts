@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: ['./vitest.setup.ts'],
-    include: ['tests/unit/**/*.test.ts', 'tests/int/**/*.int.spec.ts'],
+    include: ['tests/unit/**/*.test.ts', 'tests/unit/**/*.test.tsx', 'tests/int/**/*.int.spec.ts'],
     fileParallelism: false,
     testTimeout: 60000,
   },

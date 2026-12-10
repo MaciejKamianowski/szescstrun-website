@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { VOUCHER_SLUG_PATTERN } from '@/lib/vouchers'
+
 export const contactFormSchema = z.object({
   name: z
     .string()
@@ -26,6 +28,13 @@ export const contactFormSchema = z.object({
   privacyAccepted: z.boolean().refine((value) => value === true, {
     message: 'Musisz potwierdzić zapoznanie się z polityką prywatności.',
   }),
+  voucherSlug: z
+    .string()
+    .trim()
+    .max(120)
+    .regex(VOUCHER_SLUG_PATTERN, 'Nieprawidłowy identyfikator vouchera.')
+    .optional()
+    .or(z.literal('')),
   // Honeypot: bots fill this; non-empty values are accepted here and dropped in the API.
   website: z.string().max(200).optional().or(z.literal('')),
   turnstileToken: z.string().optional(),

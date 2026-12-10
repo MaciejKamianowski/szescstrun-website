@@ -28,4 +28,25 @@ describe('materiały do pobrania', () => {
       /Niedozwolony format/,
     )
   })
+
+  it('ocenia bajty pliku, a nie samo rozszerzenie', () => {
+    const guitarPro = Buffer.from('FICHIER GUITAR PRO v5.10')
+    expect(
+      validateDownloadUpload({
+        mimetype: 'application/octet-stream',
+        size: guitarPro.length,
+        name: 'utwor.gp5',
+        data: guitarPro,
+      }),
+    ).toBeNull()
+
+    expect(
+      validateDownloadUpload({
+        mimetype: 'application/pdf',
+        size: 4,
+        name: 'falszywy.pdf',
+        data: Buffer.from('MZ\x90\x00'),
+      }),
+    ).toMatch(/Niedozwolony format/)
+  })
 })

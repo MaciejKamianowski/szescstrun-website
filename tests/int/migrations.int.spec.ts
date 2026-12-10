@@ -55,9 +55,16 @@ describe('Payload migrations', () => {
         testDbName,
         `SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename;`,
       )
-      for (const table of ['site_settings', 'lesson_offers', 'pricing_plans', 'users', 'media', 'posts']) {
+      for (const table of ['site_settings', 'lesson_offers', 'pricing_plans', 'users', 'media', 'posts', 'vouchers', 'downloads']) {
         expect(tables).toContain(table)
       }
+
+      const downloadColumns = await psql(
+        testDbName,
+        `SELECT column_name FROM information_schema.columns WHERE table_name = 'downloads' AND column_name IN ('manual_thumbnail_id','generated_thumbnail_id') ORDER BY column_name;`,
+      )
+      expect(downloadColumns).toContain('manual_thumbnail_id')
+      expect(downloadColumns).toContain('generated_thumbnail_id')
 
       const columns = await psql(
         testDbName,

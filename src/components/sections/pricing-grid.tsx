@@ -64,7 +64,7 @@ export function PricingGrid({
                         Polecane
                       </p>
                     ) : null}
-                    <h3 className="text-xl font-semibold uppercase tracking-wide text-foreground">
+                    <h3 className="text-xl font-semibold tracking-wide text-foreground">
                       {plan.name}
                     </h3>
                     <div className="mt-5">

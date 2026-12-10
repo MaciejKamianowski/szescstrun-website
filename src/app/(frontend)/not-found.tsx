@@ -9,7 +9,7 @@ export default function NotFound() {
     <section className="py-24 md:py-32">
       <Container className="max-w-2xl text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">404</p>
-        <h1 className="mt-4 text-4xl font-bold uppercase tracking-tight text-foreground md:text-6xl">
+        <h1 className="mt-4 text-4xl font-bold tracking-tight text-foreground md:text-6xl">
           Nie znaleziono strony
         </h1>
         <p className="mt-5 text-base leading-relaxed text-muted">

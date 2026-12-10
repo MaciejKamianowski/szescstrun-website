@@ -2,6 +2,7 @@ import { draftMode } from 'next/headers'
 import { cache } from 'react'
 
 import { getPayloadClient } from '@/lib/payload'
+import { publicVoucherWhere } from '@/lib/vouchers'
 import type {
   LessonOffer,
   Page,
@@ -10,6 +11,7 @@ import type {
   SiteSetting,
   Testimonial,
   Video,
+  Voucher,
 } from '@/payload-types'
 
 export const getSiteSettings = cache(async (): Promise<SiteSetting> => {
@@ -175,11 +177,49 @@ export const getActiveDownloads = cache(async () => {
     collection: 'downloads',
     where: { active: { equals: true } },
     sort: 'displayOrder',
-    depth: 0,
+    depth: 1,
     limit: 100,
     overrideAccess: false,
   })
   return result.docs
+})
+
+export const getHomepageVouchers = cache(async (): Promise<Voucher[]> => {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'vouchers',
+    where: publicVoucherWhere({ showOnHomepage: { equals: true } }),
+    sort: 'sortOrder',
+    depth: 1,
+    limit: 12,
+    overrideAccess: false,
+  })
+  return result.docs
+})
+
+export const getPublicVouchers = cache(async (): Promise<Voucher[]> => {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'vouchers',
+    where: publicVoucherWhere(),
+    sort: 'sortOrder',
+    depth: 1,
+    limit: 100,
+    overrideAccess: false,
+  })
+  return result.docs
+})
+
+export const getPublicVoucherBySlug = cache(async (slug: string): Promise<Voucher | null> => {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'vouchers',
+    where: publicVoucherWhere({ slug: { equals: slug } }),
+    depth: 0,
+    limit: 1,
+    overrideAccess: false,
+  })
+  return result.docs[0] ?? null
 })
 
 export const getApprovedTestimonials = cache(async (): Promise<Testimonial[]> => {

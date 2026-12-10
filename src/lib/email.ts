@@ -6,6 +6,7 @@ type ContactEmailPayload = {
   phone?: string
   subject: string
   message: string
+  voucherDetails?: string
 }
 
 export const CONTACT_SEND_ERROR =
@@ -15,6 +16,10 @@ function isEmailConfigured(): boolean {
   return Boolean(
     process.env.RESEND_API_KEY && process.env.CONTACT_EMAIL_TO && process.env.EMAIL_FROM,
   )
+}
+
+function headerValue(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
 export async function sendContactEmail(
@@ -33,15 +38,20 @@ export async function sendContactEmail(
   try {
     const resend = new Resend(apiKey)
 
+    const subject = headerValue(payload.subject)
+    const replyTo = headerValue(payload.email)
+    const name = headerValue(payload.name)
+
     const { error } = await resend.emails.send({
       from,
       to: [to],
-      replyTo: payload.email,
-      subject: `[Sześć Strun] ${payload.subject}`,
+      replyTo,
+      subject: `[Sześć Strun] ${subject}`,
       text: [
-        `Imię: ${payload.name}`,
-        `E-mail: ${payload.email}`,
+        `Imię: ${name}`,
+        `E-mail: ${replyTo}`,
         payload.phone ? `Telefon: ${payload.phone}` : null,
+        payload.voucherDetails || null,
         '',
         payload.message,
       ]

@@ -7,6 +7,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { Container } from '@/components/ui/container'
 import { Reveal } from '@/components/ui/reveal'
 import { getMediaImageSrc } from '@/lib/media'
+import { HERO_HEADING_FALLBACK } from '@/lib/site-content'
 import { cn } from '@/lib/utils'
 import type { Media, SiteSetting } from '@/payload-types'
 
@@ -69,8 +70,7 @@ function resolveHeroImage(settings: SiteSetting): {
 }
 
 export function Hero({ settings }: { settings: SiteSetting }) {
-  const heading =
-    settings.heroHeading || 'SZEŚĆ STRUN.\nNIESKOŃCZONE MOŻLIWOŚCI.'
+  const heading = settings.heroHeading || HERO_HEADING_FALLBACK
   const description =
     settings.heroDescription ||
     'Odkryj świat gitary akustycznej i rozwijaj swoje umiejętności podczas indywidualnych lekcji.'
@@ -85,7 +85,7 @@ export function Hero({ settings }: { settings: SiteSetting }) {
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-accent">
             Lekcje gitary akustycznej
           </p>
-          <h1 className="text-[2.1rem] font-bold uppercase leading-[0.95] tracking-tight text-foreground sm:text-5xl lg:text-6xl xl:text-[4.25rem]">
+          <h1 className="text-[2.1rem] font-bold leading-[0.95] tracking-tight text-foreground sm:text-5xl lg:text-6xl xl:text-[4.25rem]">
             {lines.map((line) => (
               <span key={line} className="block">
                 {line}

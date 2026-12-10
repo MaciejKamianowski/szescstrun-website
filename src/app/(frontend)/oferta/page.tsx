@@ -24,7 +24,7 @@ export default async function OfferPage() {
         <Container>
           <Reveal>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">Oferta</p>
-            <h1 className="mt-4 max-w-3xl text-4xl font-bold uppercase tracking-tight text-foreground md:text-6xl">
+            <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight text-foreground md:text-6xl">
               Lekcje gitary akustycznej
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted md:text-lg">
@@ -39,7 +39,7 @@ export default async function OfferPage() {
         <Container>
           <Reveal>
             <div className="flex flex-col items-start gap-4 border border-border bg-background-secondary p-8 md:flex-row md:items-center md:justify-between">
-              <p className="text-lg uppercase tracking-wide text-foreground">
+              <p className="text-lg tracking-tight text-foreground">
                 Chcesz dopasować plan nauki?
               </p>
               <Link href="/kontakt" className={cn(buttonVariants())}>

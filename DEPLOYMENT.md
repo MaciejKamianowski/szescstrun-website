@@ -109,6 +109,7 @@ Migracje w repo:
 - `src/migrations/20261115_123647_initial.ts` — pełny schemat (kolekcje + `site_settings`)
 - `src/migrations/20261115_125220_add_site_logos.ts` — pola logo w ustawieniach
 - `src/migrations/20261115_144144_add_media_r2_storage_fields.ts` — kolumny R2/S3 w `media` (`prefix`, `_objectkey`)
+- `src/migrations/20261210_172533_thumbnails_and_vouchers.ts` — miniatury materiałów, kolekcja voucherów, teksty sekcji. Nie zmienia istniejących nagłówków i nie kasuje plików.
 
 Bezpieczeństwo: nigdy `migrate:fresh` / `migrate:reset` / `migrate:refresh` na produkcji.
 
@@ -190,3 +191,29 @@ pnpm build
 - Ewentualna poczta firmowa (MX/SPF/DKIM/DMARC)
 
 Hosting aplikacji Node/Postgres — poza Zenbox, o ile Zenbox nie oferuje kompatybilnego Node + Postgres pod Payload.
+
+## Wydanie: miniatury i vouchery
+
+Migracja `20261210_172533_thumbnails_and_vouchers` dodaje kolumny i pustą kolekcję voucherów. Nie aktualizuje zapisanych nagłówków i nie usuwa plików z R2.
+
+Backfill miniatur **nie** uruchamia się przy starcie ani w pre-deploy. Po migracji, świadomie:
+
+```bash
+pnpm thumbnails:backfill -- --dry-run
+pnpm thumbnails:backfill -- --batch=3
+```
+
+`--force` generuje automatyczne miniatury od nowa i nie rusza miniatur ustawionych ręcznie. Przetwarzanie jest po jednym pliku. PDF i zdjęcia większe niż 12 MB dostają ikonę albo komunikat, a sam plik zostaje do pobrania.
+
+## Rollback
+
+Domyślnie cofnij sam kod do poprzedniego obrazu i zostaw rozszerzony schemat. Poprzednia aplikacja nie odczytuje nowych kolumn ani tabeli `vouchers`, a istniejące materiały, media, menu i `contact_rate_limits` zostają. Nowe kolumny mają wartości puste albo domyślne i nie zmieniają starych zapytań.
+
+Nie uruchamiaj `migrate:down` jako zwykłego wycofania. Ta komenda usuwa tabelę voucherów i kolumny miniatur. Po opublikowaniu voucherów oznacza to utratę nowych treści.
+
+Pełne wycofanie schematu wymaga wcześniejszego backupu i osobnej zgody:
+
+1. Zatrzymaj aplikację.
+2. Odtwórz bazę z backupu zrobionego przed migracją.
+3. Wdróż poprzedni obraz.
+4. Plików oryginalnych w R2 ta migracja nie usuwa. Miniatury WebP dodane po wdrożeniu zostają w R2, dopóki nie usuniesz ich ręcznie z kolekcji Media.

@@ -75,6 +75,7 @@ export interface Config {
     'lesson-offers': LessonOffer;
     'pricing-plans': PricingPlan;
     downloads: Download;
+    vouchers: Voucher;
     pages: Page;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -91,6 +92,7 @@ export interface Config {
     'lesson-offers': LessonOffersSelect<false> | LessonOffersSelect<true>;
     'pricing-plans': PricingPlansSelect<false> | PricingPlansSelect<true>;
     downloads: DownloadsSelect<false> | DownloadsSelect<true>;
+    vouchers: VouchersSelect<false> | VouchersSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -382,7 +384,7 @@ export interface PricingPlan {
   createdAt: string;
 }
 /**
- * Pliki PDF i inne materiały na podstronie „Do pobrania”. Na stronie widać tylko pozycje z zaznaczonym „Aktywny”.
+ * Pliki na podstronie „Do pobrania”. Na stronie widać tylko pozycje z zaznaczonym „Aktywny”. Miniatura PDF i zdjęcia powstaje przy zapisie. Własna miniatura ma pierwszeństwo.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "downloads".
@@ -402,6 +404,23 @@ export interface Download {
    * Mniejsza liczba oznacza wyższą pozycję na liście.
    */
   displayOrder?: number | null;
+  /**
+   * Ma pierwszeństwo na stronie. Usuń ją i zapisz, aby wrócić do miniatury automatycznej albo do ikony.
+   */
+  manualThumbnail?: (number | null) | Media;
+  /**
+   * Powstaje przy zapisie PDF-a lub zdjęcia i trafia do Media oraz Cloudflare R2. Nie zastępuje własnej miniatury.
+   */
+  generatedThumbnail?: (number | null) | Media;
+  /**
+   * Zaznacz i zapisz, aby utworzyć miniaturę od nowa. Własna miniatura zostanie bez zmian. Pole samo się wyłączy po zapisie.
+   */
+  regenerateThumbnail?: boolean | null;
+  thumbnailStatus?: ('pending' | 'ready' | 'icon' | 'skipped' | 'error') | null;
+  /**
+   * Wypełnia się tylko wtedy, gdy automatyczna miniatura się nie udała. Plik nadal można pobrać.
+   */
+  thumbnailError?: string | null;
   prefix?: string | null;
   _objectKey?: string | null;
   updatedAt: string;
@@ -413,6 +432,64 @@ export interface Download {
   filesize?: number | null;
   width?: number | null;
   height?: number | null;
+}
+/**
+ * Oferta voucherów na lekcje. Na stronie widać tylko opublikowane i aktywne vouchery. To prezentacja oferty i kontakt — bez płatności.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vouchers".
+ */
+export interface Voucher {
+  id: number;
+  title: string;
+  /**
+   * Identyfikator używany w linku kontaktowym. Tworzy się z nazwy i można go poprawić.
+   */
+  slug: string;
+  description: string;
+  /**
+   * Zdjęcie lub grafika vouchera. Najpierw dodaj plik w Media.
+   */
+  image: number | Media;
+  /**
+   * Opcjonalna cena brutto w złotych, na przykład 400. Puste pole ukrywa cenę na stronie.
+   */
+  price?: number | null;
+  /**
+   * Opcjonalnie. Puste pole ukrywa tę informację na stronie.
+   */
+  lessonCount?: number | null;
+  /**
+   * Opcjonalnie. Puste pole ukrywa tę informację na stronie.
+   */
+  lessonDurationMinutes?: number | null;
+  /**
+   * Opcjonalna informacja, jak długo voucher jest ważny. Puste pole się nie wyświetla.
+   */
+  validityDescription?: string | null;
+  /**
+   * Opcjonalne warunki. Puste pole się nie wyświetla.
+   */
+  terms?: string | null;
+  /**
+   * Przycisk prowadzi do formularza kontaktowego z uzupełnionym tematem.
+   */
+  contactButtonLabel?: string | null;
+  /**
+   * Voucher pojawi się na stronie głównej tylko wtedy, gdy jest opublikowany, aktywny i to pole jest zaznaczone.
+   */
+  showOnHomepage?: boolean | null;
+  /**
+   * Mniejsza liczba oznacza wyższą pozycję na liście.
+   */
+  sortOrder?: number | null;
+  /**
+   * Odznacz, aby tymczasowo ukryć voucher bez usuwania go.
+   */
+  isActive?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -500,6 +577,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'downloads';
         value: number | Download;
+      } | null)
+    | ({
+        relationTo: 'vouchers';
+        value: number | Voucher;
       } | null)
     | ({
         relationTo: 'pages';
@@ -742,6 +823,11 @@ export interface DownloadsSelect<T extends boolean = true> {
   description?: T;
   active?: T;
   displayOrder?: T;
+  manualThumbnail?: T;
+  generatedThumbnail?: T;
+  regenerateThumbnail?: T;
+  thumbnailStatus?: T;
+  thumbnailError?: T;
   prefix?: T;
   _objectKey?: T;
   updatedAt?: T;
@@ -753,6 +839,28 @@ export interface DownloadsSelect<T extends boolean = true> {
   filesize?: T;
   width?: T;
   height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vouchers_select".
+ */
+export interface VouchersSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  description?: T;
+  image?: T;
+  price?: T;
+  lessonCount?: T;
+  lessonDurationMinutes?: T;
+  validityDescription?: T;
+  terms?: T;
+  contactButtonLabel?: T;
+  showOnHomepage?: T;
+  sortOrder?: T;
+  isActive?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -816,7 +924,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface SiteSetting {
   id: number;
   /**
-   * Nowa linia w tekście tworzy drugą linię nagłówka.
+   * Nowa linia w tekście tworzy drugą linię nagłówka. Tekst jest pokazywany tak, jak go wpiszesz — bez zamiany na wielkie litery.
    */
   heroHeading?: string | null;
   heroDescription?: string | null;
@@ -890,6 +998,34 @@ export interface SiteSetting {
   recordingsEmptyMessage?: string | null;
   recordingsPageTitle?: string | null;
   recordingsPageIntro?: string | null;
+  /**
+   * Odznacz, aby ukryć całą sekcję. Sekcja i tak pozostaje ukryta, dopóki nie ma opublikowanego, aktywnego vouchera oznaczonego jako widoczny na stronie głównej.
+   */
+  showVouchersSection?: boolean | null;
+  /**
+   * Nadtytuł — mały tekst wyświetlany nad głównym nagłówkiem sekcji.
+   */
+  vouchersEyebrow?: string | null;
+  vouchersTitle?: string | null;
+  /**
+   * Puste pole ukrywa podtytuł.
+   */
+  vouchersSubtitle?: string | null;
+  vouchersDescription?: string | null;
+  /**
+   * Opcjonalna grafika obok tekstu sekcji. Puste pole zostawia sam tekst.
+   */
+  vouchersImage?: (number | null) | Media;
+  /**
+   * Przycisk prowadzi do strony /vouchery.
+   */
+  vouchersButtonLabel?: string | null;
+  /**
+   * Tekst na stronie /vouchery, gdy żaden voucher nie jest opublikowany i aktywny.
+   */
+  vouchersEmptyMessage?: string | null;
+  vouchersSeoTitle?: string | null;
+  vouchersSeoDescription?: string | null;
   /**
    * Używane w nagłówkach, stopce i danych kontaktowych.
    */
@@ -1177,6 +1313,16 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   recordingsEmptyMessage?: T;
   recordingsPageTitle?: T;
   recordingsPageIntro?: T;
+  showVouchersSection?: T;
+  vouchersEyebrow?: T;
+  vouchersTitle?: T;
+  vouchersSubtitle?: T;
+  vouchersDescription?: T;
+  vouchersImage?: T;
+  vouchersButtonLabel?: T;
+  vouchersEmptyMessage?: T;
+  vouchersSeoTitle?: T;
+  vouchersSeoDescription?: T;
   teacherName?: T;
   teacherPhoto?: T;
   aboutEyebrow?: T;

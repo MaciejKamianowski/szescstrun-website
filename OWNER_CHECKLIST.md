@@ -11,6 +11,8 @@ Przed startem produkcyjnym Jacek powinien uzupełnić w panelu `/admin`:
 - [ ] Filmy YouTube do wyróżnienia (Nagrania)
 - [ ] Polityka prywatności (Strony informacyjne, slug `polityka-prywatnosci`)
 - [ ] Opinie uczniów — wyłącznie prawdziwe, po zatwierdzeniu
+- [ ] Nagłówek strony głównej, jeśli nadal jest zapisany wielkimi literami (Ustawienia strony → Strona główna → Sekcja powitalna)
+- [ ] Vouchery prezentowe — dopiero gdy oferta jest gotowa; nie dodawaj przykładowych
 
 ## Kontakt
 

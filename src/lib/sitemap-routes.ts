@@ -7,6 +7,7 @@ export const SITEMAP_STATIC_PATHS = [
   '/aktualnosci',
   '/nagrania',
   '/do-pobrania',
+  '/vouchery',
   '/kontakt',
   '/polityka-prywatnosci',
 ] as const

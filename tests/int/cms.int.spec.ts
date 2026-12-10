@@ -1,6 +1,8 @@
 import { getPayload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { POST as graphqlPost } from '../../src/app/(payload)/api/graphql/route'
+
 import config from '../../src/payload.config'
 import { seedTestUser } from '../helpers/seedUser'
 
@@ -170,6 +172,130 @@ describe('CMS — dostęp i treści', () => {
       data: {
         navigation: before.navigation ?? [],
       },
+      overrideAccess: true,
+      context: { disableRevalidate: true },
+    })
+  })
+
+  it('nie pokazuje szkicu ani nieaktywnego vouchera publicznie', async () => {
+    const writesRemoteMedia = Boolean(
+      process.env.R2_BUCKET && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY,
+    )
+    if (writesRemoteMedia) return
+
+    const { payload, user } = await seedTestUser()
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    )
+    const image = await payload.create({
+      collection: 'media',
+      data: { alt: 'Grafika testowego vouchera' },
+      file: {
+        data: png,
+        mimetype: 'image/png',
+        name: `voucher-test-${Date.now()}.png`,
+        size: png.length,
+      },
+      overrideAccess: true,
+      context: { disableRevalidate: true },
+    })
+
+    const slug = `voucher-test-${Date.now()}`
+    const draft = await payload.create({
+      collection: 'vouchers',
+      draft: true,
+      data: {
+        title: 'Szkic vouchera',
+        slug,
+        description: 'Ten voucher nie może być widoczny publicznie.',
+        image: image.id,
+        price: 400,
+        lessonCount: 4,
+        lessonDurationMinutes: 45,
+        isActive: true,
+        showOnHomepage: true,
+        sortOrder: 1,
+        _status: 'draft',
+      },
+      overrideAccess: true,
+      context: { disableRevalidate: true },
+    })
+
+    const hiddenDraft = await payload.find({
+      collection: 'vouchers',
+      where: { slug: { equals: slug } },
+      overrideAccess: false,
+    })
+    expect(hiddenDraft.docs).toHaveLength(0)
+
+    const bypass = await payload.find({
+      collection: 'vouchers',
+      overrideAccess: false,
+      where: {
+        or: [{ _status: { equals: 'draft' } }, { slug: { equals: slug } }],
+      },
+    })
+    expect(bypass.docs).toHaveLength(0)
+
+    const graphResponse = await graphqlPost(
+      new Request('http://localhost/api/graphql', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          query: `query HiddenVoucher($slug: String) {
+            Vouchers(where: { slug: { equals: $slug } }) { docs { slug } }
+          }`,
+          variables: { slug },
+        }),
+      }),
+    )
+    const graphBody = await graphResponse.json()
+    expect(graphResponse.status).toBeLessThan(500)
+    expect(JSON.stringify(graphBody)).not.toContain(slug)
+
+    await payload.update({
+      collection: 'vouchers',
+      id: draft.id,
+      data: { _status: 'published', isActive: false },
+      overrideAccess: true,
+      context: { disableRevalidate: true },
+    })
+
+    const hiddenInactive = await payload.find({
+      collection: 'vouchers',
+      where: { slug: { equals: slug } },
+      overrideAccess: false,
+    })
+    expect(hiddenInactive.docs).toHaveLength(0)
+
+    const published = await payload.update({
+      collection: 'vouchers',
+      id: draft.id,
+      data: { _status: 'published', isActive: true, showOnHomepage: true },
+      user,
+      overrideAccess: false,
+      context: { disableRevalidate: true },
+    })
+    expect(published.slug).toBe(slug)
+    expect(published.price).toBe(400)
+
+    const visible = await payload.find({
+      collection: 'vouchers',
+      where: { slug: { equals: slug } },
+      overrideAccess: false,
+    })
+    expect(visible.docs).toHaveLength(1)
+
+    await payload.delete({
+      collection: 'vouchers',
+      id: draft.id,
+      overrideAccess: true,
+      context: { disableRevalidate: true },
+    })
+    await payload.delete({
+      collection: 'media',
+      id: image.id,
       overrideAccess: true,
       context: { disableRevalidate: true },
     })

@@ -41,6 +41,8 @@ function mediaRemotePatterns(): ImageRemotePattern[] {
 const nextConfig: NextConfig = {
   // Required by Dockerfile runner stage (Next standalone output)
   output: 'standalone',
+  // Native canvas and PDF.js stay outside the webpack bundle (Railway / Node).
+  serverExternalPackages: ['@napi-rs/canvas', 'unpdf', 'sharp', '@aws-sdk/client-s3'],
   images: {
     // Payload proxy files are served by this app. Pass them to next/image as
     // paths (`/api/media/file/...`). Absolute same-origin URLs are remote and

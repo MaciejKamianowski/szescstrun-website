@@ -38,7 +38,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Search
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
               Aktualności
             </p>
-            <h1 className="mt-4 max-w-3xl text-4xl font-bold uppercase tracking-tight text-foreground md:text-6xl">
+            <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight text-foreground md:text-6xl">
               Wiadomości i ogłoszenia
             </h1>
             <div className="mt-8 flex flex-wrap gap-2">

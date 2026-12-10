@@ -83,7 +83,7 @@ export default async function PostPage({ params }: { params: Params }) {
             >
               ← Aktualności
             </Link>
-            <h1 className="mt-6 text-4xl font-bold uppercase tracking-tight text-foreground md:text-5xl">
+            <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground md:text-5xl">
               {post.title}
             </h1>
             <div className="mt-4 flex flex-wrap gap-3 text-sm text-muted">

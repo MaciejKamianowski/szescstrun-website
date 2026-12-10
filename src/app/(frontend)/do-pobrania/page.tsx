@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
 
+import { DownloadCard } from '@/components/downloads/download-card'
 import { Container } from '@/components/ui/container'
 import { Reveal } from '@/components/ui/reveal'
 import { getActiveDownloads, getSiteSettings } from '@/lib/queries'
 import { buildMetadata } from '@/lib/seo'
-import { toAbsolutePublicUrl } from '@/lib/media'
 import { resolveDownloadsPage, type SiteContentSettings } from '@/lib/site-content'
-import { formatBytes } from '@/lib/uploads'
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
@@ -28,9 +27,7 @@ export default async function DownloadsPage() {
       <Container className="max-w-3xl">
         <Reveal>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">{page.eyebrow}</p>
-          <h1 className="mt-4 text-4xl font-bold uppercase tracking-tight text-foreground md:text-6xl">
-            {page.title}
-          </h1>
+          <h1 className="mt-4 text-4xl font-bold tracking-tight text-foreground md:text-6xl">{page.title}</h1>
           {page.description ? (
             <p className="mt-5 text-base leading-relaxed text-muted md:text-lg">{page.description}</p>
           ) : null}
@@ -43,32 +40,10 @@ export default async function DownloadsPage() {
             </Reveal>
           ) : null
         ) : (
-          <ul className="mt-12 divide-y divide-border border-y border-border">
-            {files.map((file) => {
-              const href = file.url ? toAbsolutePublicUrl(file.url) : null
-              const size = typeof file.filesize === 'number' ? formatBytes(file.filesize) : null
-
-              return (
-                <li key={file.id} className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <h2 className="text-lg font-semibold uppercase tracking-wide text-foreground">{file.title}</h2>
-                    {file.description ? (
-                      <p className="mt-2 text-sm leading-relaxed text-muted">{file.description}</p>
-                    ) : null}
-                    {size ? <p className="mt-2 text-xs uppercase tracking-[0.16em] text-muted">{size}</p> : null}
-                  </div>
-                  {href ? (
-                    <a
-                      href={href}
-                      className="inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-accent px-5 text-xs font-semibold uppercase tracking-wide text-background transition-colors hover:bg-accent/90"
-                      download
-                    >
-                      Pobierz
-                    </a>
-                  ) : null}
-                </li>
-              )
-            })}
+          <ul className="mt-12 space-y-4">
+            {files.map((file) => (
+              <DownloadCard key={file.id} file={file} />
+            ))}
           </ul>
         )}
       </Container>

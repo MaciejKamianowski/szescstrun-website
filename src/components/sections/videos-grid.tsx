@@ -50,7 +50,7 @@ function VideoCard({ video }: { video: Video }) {
         )}
       </div>
       <div className="p-5">
-        <h3 className="text-lg font-semibold uppercase tracking-wide text-foreground">{video.title}</h3>
+        <h3 className="text-lg font-semibold tracking-wide text-foreground">{video.title}</h3>
         {video.description ? (
           <p className="mt-2 text-sm leading-relaxed text-muted">{video.description}</p>
         ) : null}

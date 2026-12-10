@@ -65,7 +65,7 @@ export const revalidateGlobal =
 /** Settings affect the shared header and footer, so refresh the whole layout. */
 export const revalidateSiteSettings: GlobalAfterChangeHook = (args) => {
   const doc = revalidateGlobal(
-    ['/', '/o-mnie', '/kontakt', '/oferta', '/nagrania', '/do-pobrania', '/cennik'],
+    ['/', '/o-mnie', '/kontakt', '/oferta', '/nagrania', '/do-pobrania', '/cennik', '/vouchery'],
     ['settings'],
   )(args)
 

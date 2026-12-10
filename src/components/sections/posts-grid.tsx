@@ -79,7 +79,7 @@ export function PostsGrid({
                           </time>
                         ) : null}
                       </div>
-                      <h3 className="text-xl font-semibold uppercase tracking-wide text-foreground">
+                      <h3 className="text-xl font-semibold tracking-wide text-foreground">
                         <Link href={`/aktualnosci/${post.slug}`} className="hover:text-accent">
                           {post.title}
                         </Link>

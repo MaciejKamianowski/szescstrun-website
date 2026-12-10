@@ -108,6 +108,16 @@ export type SiteContentSettings = {
   downloadsEmptyMessage?: string | null
   downloadsSeoTitle?: string | null
   downloadsSeoDescription?: string | null
+  showVouchersSection?: boolean | null
+  vouchersEyebrow?: string | null
+  vouchersTitle?: string | null
+  vouchersSubtitle?: string | null
+  vouchersDescription?: string | null
+  vouchersButtonLabel?: string | null
+  vouchersImage?: ContentImage
+  vouchersEmptyMessage?: string | null
+  vouchersSeoTitle?: string | null
+  vouchersSeoDescription?: string | null
 }
 
 export const ABOUT_PREVIEW_EYEBROW = 'O nauczycielu'
@@ -163,12 +173,24 @@ export const DOWNLOADS_TITLE = 'Do pobrania'
 export const DOWNLOADS_DESCRIPTION = 'Pliki, które możesz pobrać i zachować.'
 export const DOWNLOADS_EMPTY_MESSAGE = 'Materiały pojawią się tutaj wkrótce.'
 
+export const HERO_HEADING_FALLBACK = 'Sześć Strun.\nNieskończone możliwości.'
+
+export const VOUCHERS_EYEBROW = 'Vouchery'
+export const VOUCHERS_TITLE = 'Podaruj muzykę bliskiej osobie'
+export const VOUCHERS_SUBTITLE = 'Voucher na lekcje gry na gitarze'
+export const VOUCHERS_DESCRIPTION =
+  'Szukasz wyjątkowego prezentu? Podaruj voucher na lekcje gry na gitarze. To doskonały pomysł na urodziny, święta lub inną wyjątkową okazję.'
+export const VOUCHERS_BUTTON = 'Zobacz vouchery'
+export const VOUCHERS_EMPTY_MESSAGE =
+  'W tej chwili nie ma dostępnych voucherów prezentowych. Napisz, jeśli szukasz prezentu na lekcje gitary.'
+
 export const MENU_CTA_LABEL = 'Umów lekcję'
 
 export const DEFAULT_NAVIGATION: NavItemInput[] = [
   { label: 'Strona główna', linkType: 'internal', internalPath: '/', active: true },
   { label: 'O mnie', linkType: 'internal', internalPath: '/o-mnie', active: true },
   { label: 'Oferta', linkType: 'internal', internalPath: '/oferta', active: true },
+  { label: 'Vouchery prezentowe', linkType: 'internal', internalPath: '/vouchery', active: true },
   { label: 'Cennik', linkType: 'internal', internalPath: '/cennik', active: false },
   { label: 'Do pobrania', linkType: 'internal', internalPath: '/do-pobrania', active: true },
   {
@@ -485,6 +507,39 @@ export function resolveDownloadsPage(settings: SiteContentSettings): DownloadsPa
   }
 }
 
+export type VouchersPageContent = {
+  showOnHomepage: boolean
+  eyebrow: string
+  title: string
+  subtitle: string
+  description: string
+  buttonLabel: string
+  image: RenderableMedia | null
+  emptyMessage: string
+  seoTitle: string
+  seoDescription: string
+}
+
+export function resolveVouchersPage(settings: SiteContentSettings): VouchersPageContent {
+  return {
+    showOnHomepage: settings.showVouchersSection !== false,
+    eyebrow: firstNonEmpty(settings.vouchersEyebrow, VOUCHERS_EYEBROW) || VOUCHERS_EYEBROW,
+    title: firstNonEmpty(settings.vouchersTitle, VOUCHERS_TITLE) || VOUCHERS_TITLE,
+    subtitle: settings.vouchersSubtitle == null ? VOUCHERS_SUBTITLE : settings.vouchersSubtitle.trim(),
+    description:
+      firstNonEmpty(settings.vouchersDescription, VOUCHERS_DESCRIPTION) || VOUCHERS_DESCRIPTION,
+    buttonLabel: firstNonEmpty(settings.vouchersButtonLabel, VOUCHERS_BUTTON) || VOUCHERS_BUTTON,
+    image: resolveRenderableMedia(settings.vouchersImage, VOUCHERS_TITLE),
+    emptyMessage:
+      firstNonEmpty(settings.vouchersEmptyMessage, VOUCHERS_EMPTY_MESSAGE) || VOUCHERS_EMPTY_MESSAGE,
+    seoTitle:
+      firstNonEmpty(settings.vouchersSeoTitle, SEO_DEFAULTS.vouchers.title) || SEO_DEFAULTS.vouchers.title,
+    seoDescription:
+      firstNonEmpty(settings.vouchersSeoDescription, SEO_DEFAULTS.vouchers.description) ||
+      SEO_DEFAULTS.vouchers.description,
+  }
+}
+
 export function resolveFooterNote(settings: SiteContentSettings): string {
   return (
     firstNonEmpty(settings.footerNote, settings.siteDescription, 'Indywidualne lekcje gry na gitarze akustycznej.') ||
@@ -522,6 +577,13 @@ const TEXT_DEFAULTS: Array<[keyof SiteContentSettings, string]> = [
   ['downloadsEmptyMessage', DOWNLOADS_EMPTY_MESSAGE],
   ['downloadsSeoTitle', SEO_DEFAULTS.downloads.title],
   ['downloadsSeoDescription', SEO_DEFAULTS.downloads.description],
+  ['vouchersEyebrow', VOUCHERS_EYEBROW],
+  ['vouchersTitle', VOUCHERS_TITLE],
+  ['vouchersDescription', VOUCHERS_DESCRIPTION],
+  ['vouchersButtonLabel', VOUCHERS_BUTTON],
+  ['vouchersEmptyMessage', VOUCHERS_EMPTY_MESSAGE],
+  ['vouchersSeoTitle', SEO_DEFAULTS.vouchers.title],
+  ['vouchersSeoDescription', SEO_DEFAULTS.vouchers.description],
 ]
 
 function isBlank(value: unknown): boolean {
@@ -552,7 +614,9 @@ export function buildInitialContentPatch(
   if (current.showAboutPreview == null) patch.showAboutPreview = true
   if (current.showWhySection == null) patch.showWhySection = true
   if (current.showRecordingsSection == null) patch.showRecordingsSection = true
+  if (current.showVouchersSection == null) patch.showVouchersSection = true
   if (current.recordingsEmptyBehavior == null) patch.recordingsEmptyBehavior = 'message'
+  if (current.vouchersSubtitle == null) patch.vouchersSubtitle = VOUCHERS_SUBTITLE
 
   for (const [key, value] of TEXT_DEFAULTS) {
     if (isBlank(current[key])) patch[key] = value

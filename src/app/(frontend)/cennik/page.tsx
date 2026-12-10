@@ -21,7 +21,7 @@ export default async function PricingPage() {
         <Container>
           <Reveal>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">Cennik</p>
-            <h1 className="mt-4 max-w-3xl text-4xl font-bold uppercase tracking-tight text-foreground md:text-6xl">
+            <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight text-foreground md:text-6xl">
               Lekcje i karnety
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted md:text-lg">

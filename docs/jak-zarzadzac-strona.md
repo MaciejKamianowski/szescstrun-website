@@ -166,3 +166,76 @@ Teksty tej sekcji („Nagrania”, „Posłuchaj i zobacz”, przycisk „Wszyst
 Przycisk **Zapisz** jest w panelu przy edytowanym elemencie. Nie trzeba nic wgrywać na serwer ani pisać do programisty.
 
 Cennik został ukryty w menu, ale strona z cenami nadal istnieje pod adresem `/cennik`. Włączysz ją z powrotem, zaznaczając **Aktywna** przy pozycji **Cennik**.
+
+---
+
+## 12. Jak dodać materiał do pobrania
+
+1. **Treści** → **Materiały do pobrania** → **Utwórz**.
+2. Wybierz plik. Dozwolone są PDF, ZIP, DOC, DOCX, MP3, WAV, M4A, pliki Guitar Pro (GP, GP3, GP4, GP5, GPX) oraz zdjęcia JPG, PNG i WebP. Maksymalnie 25 MB.
+3. Uzupełnij **Tytuł** i, jeśli chcesz, **Opis**.
+4. Zostaw zaznaczone **Aktywny**.
+5. Kliknij **Zapisz**.
+
+Dla PDF-a i zdjęcia miniatura tworzy się sama przy zapisie. Nuty i tabulatury widać po pierwszej stronie dokumentu. Nagrania i pliki Guitar Pro dostają ikonę. Jeśli miniatura się nie uda, plik i tak można pobrać.
+
+## 13. Jak ustawić własną miniaturę
+
+1. Otwórz materiał w **Materiały do pobrania**.
+2. W sekcji **Miniatura** wybierz **Własna miniatura**. Zdjęcie musi być wcześniej w **Media**.
+3. **Zapisz**.
+
+Własna miniatura jest ważniejsza niż automatyczna. Aby wrócić do automatycznej, usuń własną miniaturę i zapisz. Przycisk **Wygeneruj miniaturę ponownie** tworzy automatyczną miniaturę od nowa i nie rusza własnej.
+
+## 14. Jak zmienić nagłówki
+
+Nagłówki pokazują się tak, jak są zapisane. Nie są już zamieniane na wielkie litery.
+
+1. **Ustawienia strony** → odpowiednia zakładka, na przykład **Strona główna** albo **O mnie**.
+2. Popraw pole **Nagłówek**.
+3. **Zapisz**.
+
+Jeśli nagłówek sekcji powitalnej nadal jest napisany wielkimi literami, zmień go ręcznie, na przykład na:
+
+```text
+Sześć Strun.
+Nieskończone możliwości.
+```
+
+To pole jest w **Ustawienia strony** → **Strona główna** → **Sekcja powitalna** → **Nagłówek**. Nowa linia robi drugą linię na stronie. Nie zmieniaj w ten sposób skrótów ani nazwy, którą celowo chcesz zostawić wielkimi literami.
+
+## 15. Jak utworzyć voucher prezentowy
+
+1. Najpierw dodaj grafikę w **Media**.
+2. **Treści** → **Vouchery prezentowe** → **Utwórz**.
+3. Uzupełnij **Nazwa**, **Opis** i **Grafika**.
+4. Cenę, liczbę lekcji, czas lekcji, ważność i warunki uzupełnij tylko wtedy, gdy mają być widoczne. Puste pola nie pokazują się na stronie.
+5. **Tekst przycisku** możesz zostawić jako „Zapytaj o voucher”.
+6. Na tym etapie nie ma płatności. Przycisk tylko otwiera formularz kontaktowy.
+
+## 16. Jak opublikować voucher
+
+W prawym górnym rogu wybierz **Opublikuj**, a nie sam szkic, i kliknij **Zapisz**. Szkic nie jest widoczny dla odwiedzających.
+
+## 17. Jak pokazać voucher na stronie głównej
+
+1. Voucher musi być opublikowany.
+2. Zaznacz **Aktywny**.
+3. Zaznacz **Pokaż na stronie głównej**.
+4. **Zapisz**.
+
+Sekcja na stronie głównej znika, gdy nie ma żadnego takiego vouchera. Teksty sekcji zmienisz w **Ustawienia strony** → **Strona główna** → **Sekcja voucherów prezentowych**. Całą sekcję wyłączysz polem **Pokazuj sekcję na stronie głównej**. Pełna lista jest zawsze pod adresem `/vouchery`.
+
+## 18. Jak zmienić kolejność voucherów
+
+W polu **Kolejność** wpisz mniejszą liczbę przy voucherze, który ma być wyżej. Potem **Zapisz**.
+
+## 19. Jak tymczasowo ukryć voucher
+
+Otwórz voucher i odznacz **Aktywny**, potem **Zapisz**. Voucher zostaje w panelu. Możesz też cofnąć publikację. Nie musisz go usuwać.
+
+## 20. Jak odebrać zapytanie o voucher
+
+Gdy ktoś kliknie **Zapytaj o voucher**, otwiera się dotychczasowy formularz kontaktowy. Temat jest już uzupełniony, na przykład „Zapytanie o voucher prezentowy – 4 lekcje gry na gitarze”.
+
+Wiadomość przychodzi na ten sam adres co pozostałe wiadomości z formularza. W treści jest nazwa vouchera i jego identyfikator, więc widać, o którą ofertę chodzi.

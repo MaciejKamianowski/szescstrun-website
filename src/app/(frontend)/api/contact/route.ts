@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server'
 
 import { CONTACT_SEND_ERROR, sendContactEmail, verifyTurnstile } from '@/lib/email'
 import { rateLimit } from '@/lib/rate-limit'
+import {
+  buildVoucherEmailDetails,
+  buildVoucherInquirySubject,
+  lookupPublicVoucher,
+} from '@/lib/voucher-inquiry'
 import { contactFormSchema } from '@/validations/contact'
 
 export async function POST(request: Request) {
@@ -45,12 +50,29 @@ export async function POST(request: Request) {
       )
     }
 
+    const voucherSlug = parsed.data.voucherSlug?.trim()
+    let subject = parsed.data.subject
+    let voucherDetails: string | undefined
+
+    if (voucherSlug) {
+      const voucher = await lookupPublicVoucher(voucherSlug)
+      if (!voucher) {
+        return NextResponse.json(
+          { error: 'Wybrany voucher nie jest dostępny.' },
+          { status: 400 },
+        )
+      }
+      subject = buildVoucherInquirySubject(voucher.title)
+      voucherDetails = buildVoucherEmailDetails(voucher)
+    }
+
     const result = await sendContactEmail({
       name: parsed.data.name,
       email: parsed.data.email,
       phone: parsed.data.phone || undefined,
-      subject: parsed.data.subject,
+      subject,
       message: parsed.data.message,
+      voucherDetails,
     })
 
     if (!result.ok) {

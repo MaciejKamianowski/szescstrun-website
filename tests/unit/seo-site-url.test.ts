@@ -46,6 +46,11 @@ const PUBLIC_ROUTES = [
     description: SEO_DEFAULTS.downloads.description,
   },
   {
+    path: '/vouchery',
+    title: SEO_DEFAULTS.vouchers.title,
+    description: SEO_DEFAULTS.vouchers.description,
+  },
+  {
     path: '/kontakt',
     title: SEO_DEFAULTS.contact.title,
     description: SEO_DEFAULTS.contact.description,
@@ -116,7 +121,7 @@ describe('getServerUrl / production SEO base', () => {
 
     const locs = SITEMAP_STATIC_PATHS.map((path) => absoluteUrl(path || '/'))
 
-    expect(locs.length).toBe(9)
+    expect(locs.length).toBe(10)
     expect(locs[0]).toBe('https://www.szescstrun.pl/')
     for (const loc of locs) {
       expect(loc.startsWith('https://www.szescstrun.pl')).toBe(true)

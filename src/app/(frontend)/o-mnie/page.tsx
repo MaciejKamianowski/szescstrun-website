@@ -66,7 +66,7 @@ export default async function AboutPage() {
 
           {about.experience ? (
             <Reveal delay={0.1} className="mt-12">
-              <h2 className="text-2xl font-semibold uppercase tracking-wide text-foreground">
+              <h2 className="text-2xl font-semibold tracking-wide text-foreground">
                 {about.experienceHeading}
               </h2>
               <RichText data={about.experience} className="mt-4" />
@@ -75,7 +75,7 @@ export default async function AboutPage() {
 
           {about.method ? (
             <Reveal delay={0.12} className="mt-12">
-              <h2 className="text-2xl font-semibold uppercase tracking-wide text-foreground">
+              <h2 className="text-2xl font-semibold tracking-wide text-foreground">
                 {about.methodHeading}
               </h2>
               <RichText data={about.method} className="mt-4" />
@@ -85,7 +85,7 @@ export default async function AboutPage() {
           {about.sections.map((section) => (
             <Reveal key={section.id} className="mt-12">
               {section.heading ? (
-                <h2 className="text-2xl font-semibold uppercase tracking-wide text-foreground">
+                <h2 className="text-2xl font-semibold tracking-wide text-foreground">
                   {section.heading}
                 </h2>
               ) : null}

@@ -5,6 +5,8 @@ import {
   ABOUT_PREVIEW_TEXT,
   DEFAULT_NAVIGATION,
   DEFAULT_WHY_POINTS,
+  VOUCHERS_DESCRIPTION,
+  VOUCHERS_SUBTITLE,
   WHY_DESCRIPTION,
   buildInitialContentPatch,
   resolveAboutPage,
@@ -25,6 +27,7 @@ describe('menu nawigacyjne', () => {
       'Strona główna',
       'O mnie',
       'Oferta',
+      'Vouchery prezentowe',
       'Do pobrania',
       'Aktualności',
       'Nagrania',
@@ -264,6 +267,17 @@ describe('zachowanie istniejących danych', () => {
       downloadsEmptyMessage: 'Materiały pojawią się tutaj wkrótce.',
       downloadsSeoTitle: 'SEO',
       downloadsSeoDescription: 'Opis SEO',
+      showVouchersSection: true,
+      vouchersEyebrow: 'Vouchery',
+      vouchersTitle: 'Podaruj muzykę bliskiej osobie',
+      vouchersSubtitle: VOUCHERS_SUBTITLE,
+      vouchersDescription: VOUCHERS_DESCRIPTION,
+      vouchersButtonLabel: 'Zobacz vouchery',
+      vouchersEmptyMessage:
+        'W tej chwili nie ma dostępnych voucherów prezentowych. Napisz, jeśli szukasz prezentu na lekcje gitary.',
+      vouchersSeoTitle: 'Vouchery prezentowe na lekcje gitary | Sześć Strun',
+      vouchersSeoDescription:
+        'Podaruj voucher na lekcje gry na gitarze akustycznej w Sześciu Strunach. Sprawdź dostępne vouchery i zapytaj o prezent.',
     })
 
     expect(patch).toBeNull()

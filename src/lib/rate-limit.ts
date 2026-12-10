@@ -51,6 +51,11 @@ function getPool(): pg.Pool | null {
   return pool
 }
 
+/**
+ * Operational limiter table. It stays outside the Payload schema.
+ * `tablesFilter` in payload.config.ts tells Drizzle to leave it alone,
+ * including the rows already stored here.
+ */
 async function ensureTable(client: pg.Pool): Promise<void> {
   if (tableReady) return
 

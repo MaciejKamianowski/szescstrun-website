@@ -8,6 +8,7 @@ import { PostsGrid } from '@/components/sections/posts-grid'
 import { PricingGrid } from '@/components/sections/pricing-grid'
 import { TestimonialsSection } from '@/components/sections/testimonials'
 import { VideosGrid } from '@/components/sections/videos-grid'
+import { VouchersSection } from '@/components/sections/vouchers-section'
 import { WhySection } from '@/components/sections/why-section'
 import { JsonLd } from '@/components/seo/json-ld'
 import { resolveSiteLogo } from '@/lib/branding'
@@ -17,10 +18,11 @@ import {
   getActivePricingPlans,
   getApprovedTestimonials,
   getFeaturedVideos,
+  getHomepageVouchers,
   getLatestPosts,
   getSiteSettings,
 } from '@/lib/queries'
-import { resolveAboutPreview, resolveRecordingsCopy, resolveWhySection, shouldShowHomeRecordings, type SiteContentSettings } from '@/lib/site-content'
+import { resolveAboutPreview, resolveRecordingsCopy, resolveVouchersPage, resolveWhySection, shouldShowHomeRecordings, type SiteContentSettings } from '@/lib/site-content'
 import {
   buildOrganizationJsonLd,
   buildPersonJsonLd,
@@ -43,19 +45,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [settings, offers, plans, videos, posts, testimonials] = await Promise.all([
+  const [settings, offers, plans, videos, posts, testimonials, vouchers] = await Promise.all([
     getSiteSettings(),
     getActiveLessonOffers(),
     getActivePricingPlans(),
     getFeaturedVideos(3),
     getLatestPosts(3),
     getApprovedTestimonials(),
+    getHomepageVouchers(),
   ])
 
   const content = settings as typeof settings & SiteContentSettings
   const about = resolveAboutPreview(content)
   const why = resolveWhySection(content)
   const recordings = resolveRecordingsCopy(content)
+  const vouchersSection = resolveVouchersPage(content)
 
   return (
     <>
@@ -69,6 +73,7 @@ export default async function HomePage() {
       <Hero settings={settings} />
       {about ? <AboutPreview content={about} /> : null}
       <OffersGrid offers={offers} />
+      <VouchersSection content={vouchersSection} vouchers={vouchers} />
       {why ? <WhySection content={why} /> : null}
       <PricingGrid plans={plans} />
       {shouldShowHomeRecordings(recordings, videos.length > 0) ? (

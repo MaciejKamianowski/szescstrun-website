@@ -55,7 +55,7 @@ export function OffersGrid({
                     <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-accent">
                       <Icon className="h-5 w-5" aria-hidden />
                     </div>
-                    <h3 className="text-xl font-semibold uppercase tracking-wide text-foreground">
+                    <h3 className="text-xl font-semibold tracking-wide text-foreground">
                       {offer.title}
                     </h3>
                     {offer.targetAudience ? (

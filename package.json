@@ -19,6 +19,7 @@
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts tests/int",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation tsx src/scripts/seed-example.ts",
+    "thumbnails:backfill": "cross-env NODE_OPTIONS=--no-deprecation tsx src/scripts/backfill-thumbnails.ts",
     "format": "prettier --write .",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "migrate:status": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:status",
@@ -26,7 +27,9 @@
     "ci": "pnpm build"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1188.0",
     "@hookform/resolvers": "^5.2.2",
+    "@napi-rs/canvas": "^1.2.1",
     "@payloadcms/db-postgres": "3.93.0",
     "@payloadcms/next": "3.93.0",
     "@payloadcms/richtext-lexical": "3.93.0",
@@ -40,20 +43,21 @@
     "graphql": "^16.8.1",
     "lucide-react": "^0.544.0",
     "motion": "^12.23.12",
-    "next": "16.4.1",
+    "next": "16.4.6",
     "payload": "3.93.0",
     "pg": "^8.23.1",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "react-hook-form": "^7.62.0",
     "resend": "^6.1.0",
-    "sharp": "0.34.2",
+    "sharp": "0.35.5",
     "tailwind-merge": "^3.3.1",
+    "unpdf": "^3.0.0",
     "zod": "^4.1.5"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
-    "@playwright/test": "1.55.0",
+    "@playwright/test": "1.55.1",
     "@tailwindcss/postcss": "^4.1.13",
     "@testing-library/react": "16.3.0",
     "@types/node": "22.19.9",
@@ -63,7 +67,7 @@
     "@vitejs/plugin-react": "4.5.2",
     "dotenv": "^18.0.10",
     "eslint": "^9.16.0",
-    "eslint-config-next": "16.4.1",
+    "eslint-config-next": "16.4.6",
     "jsdom": "26.1.0",
     "prettier": "^3.4.2",
     "prettier-plugin-tailwindcss": "^0.6.14",
@@ -79,10 +83,16 @@
     "pnpm": "10.34.9"
   },
   "pnpm": {
+    "overrides": {
+      "cross-spawn": "7.1.1",
+      "dompurify": "3.5.0",
+      "happy-dom": "21.0.4"
+    },
     "onlyBuiltDependencies": [
       "sharp",
       "esbuild",
-      "unrs-resolver"
+      "unrs-resolver",
+      "@napi-rs/canvas"
     ]
   }
 }

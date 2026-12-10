@@ -23,7 +23,7 @@ export default async function PrivacyPage() {
       <Container className="max-w-3xl">
         <Reveal>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">Informacje</p>
-          <h1 className="mt-4 text-4xl font-bold uppercase tracking-tight text-foreground md:text-5xl">
+          <h1 className="mt-4 text-4xl font-bold tracking-tight text-foreground md:text-5xl">
             {page?.title || 'Polityka prywatności'}
           </h1>
         </Reveal>

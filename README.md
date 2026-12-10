@@ -66,6 +66,7 @@ Obecnie w repozytorium jest też `jacek-krakowski.jpeg` — komponent Hero obsł
 | `pnpm test:e2e` | Playwright |
 | `pnpm generate:types` | Typy Payload |
 | `pnpm seed` | Seed przykładowy |
+| `pnpm thumbnails:backfill -- --dry-run` | Podgląd miniatur dla istniejących plików, bez zapisu |
 
 ## Struktura
 

@@ -22,7 +22,7 @@ export function WhySection({ content }: { content: WhySectionContent }) {
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
                   {point.number}
                 </p>
-                <h3 className="mt-3 text-lg font-semibold uppercase tracking-wide text-foreground">
+                <h3 className="mt-3 text-lg font-semibold tracking-wide text-foreground">
                   {point.title}
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted md:text-base">{point.text}</p>

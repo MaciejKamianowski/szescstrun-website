@@ -11,7 +11,13 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { contactFormSchema, type ContactFormValues } from '@/validations/contact'
 
-export function ContactForm() {
+export function ContactForm({
+  initialSubject = '',
+  voucherSlug = '',
+}: {
+  initialSubject?: string
+  voucherSlug?: string
+}) {
   const [serverError, setServerError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
 
@@ -26,7 +32,8 @@ export function ContactForm() {
       name: '',
       email: '',
       phone: '',
-      subject: '',
+      subject: initialSubject,
+      voucherSlug,
       message: '',
       privacyAccepted: false,
       website: '',
@@ -82,8 +89,20 @@ export function ContactForm() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="subject">Temat</Label>
-          <Input id="subject" {...register('subject')} />
+          <Input
+            id="subject"
+            readOnly={Boolean(voucherSlug)}
+            aria-describedby={voucherSlug ? 'subject-help' : undefined}
+            {...register('subject')}
+          />
+          <input type="hidden" {...register('voucherSlug')} />
+          {voucherSlug ? (
+            <p id="subject-help" className="text-sm text-muted">
+              Temat dotyczy wybranego vouchera i zostanie potwierdzony przy wysłaniu.
+            </p>
+          ) : null}
           {errors.subject ? <p className="text-sm text-red-400">{errors.subject.message}</p> : null}
+          {errors.voucherSlug ? <p className="text-sm text-red-400">{errors.voucherSlug.message}</p> : null}
         </div>
       </div>
 

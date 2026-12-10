@@ -47,6 +47,11 @@ export const SEO_DEFAULTS = {
     description:
       'Materiały do pobrania przygotowane przez Sześć Strun — lekcje gitary akustycznej Jacka Krakowskiego.',
   },
+  vouchers: {
+    title: 'Vouchery prezentowe na lekcje gitary | Sześć Strun',
+    description:
+      'Podaruj voucher na lekcje gry na gitarze akustycznej w Sześciu Strunach. Sprawdź dostępne vouchery i zapytaj o prezent.',
+  },
 } as const
 
 export function firstNonEmpty(

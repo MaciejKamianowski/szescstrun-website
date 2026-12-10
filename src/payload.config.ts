@@ -16,6 +16,7 @@ import { Videos } from './collections/Videos'
 import { Testimonials } from './collections/Testimonials'
 import { Pages } from './collections/Pages'
 import { Downloads } from './collections/Downloads'
+import { Vouchers } from './collections/Vouchers'
 import { SiteSettings } from './globals/SiteSettings'
 import { buildPublicMediaUrl, resolveObjectStorageConfig } from './lib/storage'
 import { getServerUrl } from './lib/utils'
@@ -46,7 +47,7 @@ export default buildConfig({
     supportedLanguages: { pl },
     fallbackLanguage: 'pl',
   },
-  collections: [Users, Media, Posts, Videos, Testimonials, LessonOffers, PricingPlans, Downloads, Pages],
+  collections: [Users, Media, Posts, Videos, Testimonials, LessonOffers, PricingPlans, Downloads, Vouchers, Pages],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
@@ -60,6 +61,9 @@ export default buildConfig({
     // Dev: push schema. Production: run `pnpm payload migrate` explicitly before start
     // (avoid auto prodMigrations — interactive prompts can hang `next build`).
     push: process.env.NODE_ENV !== 'production',
+    // contact_rate_limits is an operational table owned by src/lib/rate-limit.ts.
+    // Excluding it stops Drizzle push from proposing to drop its rows.
+    tablesFilter: ['!contact_rate_limits'],
     migrationDir: path.resolve(dirname, 'migrations'),
   }),
   sharp,

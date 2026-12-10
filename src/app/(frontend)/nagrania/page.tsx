@@ -31,7 +31,7 @@ export default async function VideosPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
               {recordings.eyebrow}
             </p>
-            <h1 className="mt-4 max-w-3xl text-4xl font-bold uppercase tracking-tight text-foreground md:text-6xl">
+            <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight text-foreground md:text-6xl">
               {recordings.pageTitle}
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted md:text-lg">
