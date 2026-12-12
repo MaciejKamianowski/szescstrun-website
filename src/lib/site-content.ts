@@ -55,6 +55,7 @@ type ContentImage = Media | number | null | undefined
  */
 export type SiteContentSettings = {
   teacherName?: string | null
+  heroEyebrow?: string | null
   heroCTA?: string | null
   siteDescription?: string | null
   footerNote?: string | null
@@ -83,6 +84,7 @@ export type SiteContentSettings = {
   recordingsEmptyMessage?: string | null
   recordingsPageTitle?: string | null
   recordingsPageIntro?: string | null
+  showHomePricing?: boolean | null
   aboutEyebrow?: string | null
   aboutHeading?: string | null
   aboutIntro?: string | null
@@ -173,6 +175,7 @@ export const DOWNLOADS_TITLE = 'Do pobrania'
 export const DOWNLOADS_DESCRIPTION = 'Pliki, które możesz pobrać i zachować.'
 export const DOWNLOADS_EMPTY_MESSAGE = 'Materiały pojawią się tutaj wkrótce.'
 
+export const HERO_EYEBROW_FALLBACK = 'Lekcje gitary akustycznej'
 export const HERO_HEADING_FALLBACK = 'Sześć Strun.\nNieskończone możliwości.'
 
 export const VOUCHERS_EYEBROW = 'Vouchery'
@@ -253,7 +256,9 @@ export function resolveNavItem(item: NavItemInput, index: number): ResolvedLink 
   if (!label) return null
 
   const external = item.linkType === 'external'
-  const href = external ? normalizeExternalUrl(item.externalUrl) : normalizeInternalPath(item.internalPath)
+  const href = external
+    ? normalizeExternalUrl(item.externalUrl)
+    : normalizeInternalPath(item.internalPath)
   if (!href) return null
 
   return {
@@ -284,11 +289,11 @@ export function resolveMenuCta(settings: SiteContentSettings): ResolvedLink | nu
   const cta = settings.navCta
   const configured = Boolean(
     cta &&
-      (cta.label != null ||
-        cta.active != null ||
-        cta.internalPath != null ||
-        cta.externalUrl != null ||
-        cta.linkType != null),
+    (cta.label != null ||
+      cta.active != null ||
+      cta.internalPath != null ||
+      cta.externalUrl != null ||
+      cta.linkType != null),
   )
 
   if (!configured) {
@@ -334,16 +339,21 @@ export function resolveAboutPreview(settings: SiteContentSettings): AboutPreview
   const button = resolveHref(settings.aboutPreviewButtonHref, '/o-mnie')
 
   return {
-    eyebrow: firstNonEmpty(settings.aboutPreviewEyebrow, ABOUT_PREVIEW_EYEBROW) || ABOUT_PREVIEW_EYEBROW,
+    eyebrow:
+      firstNonEmpty(settings.aboutPreviewEyebrow, ABOUT_PREVIEW_EYEBROW) || ABOUT_PREVIEW_EYEBROW,
     title:
       firstNonEmpty(settings.aboutPreviewTitle, settings.teacherName, ABOUT_PREVIEW_TITLE) ||
       ABOUT_PREVIEW_TITLE,
     lead: firstNonEmpty(settings.aboutPreviewLead, ABOUT_PREVIEW_LEAD) || ABOUT_PREVIEW_LEAD,
     text: firstNonEmpty(settings.aboutPreviewText, ABOUT_PREVIEW_TEXT) || ABOUT_PREVIEW_TEXT,
-    buttonLabel: firstNonEmpty(settings.aboutPreviewButtonLabel, ABOUT_PREVIEW_BUTTON) || ABOUT_PREVIEW_BUTTON,
+    buttonLabel:
+      firstNonEmpty(settings.aboutPreviewButtonLabel, ABOUT_PREVIEW_BUTTON) || ABOUT_PREVIEW_BUTTON,
     buttonHref: button.href,
     buttonExternal: button.external,
-    image: resolveRenderableMedia(settings.aboutPreviewImage, settings.teacherName || ABOUT_PREVIEW_TITLE),
+    image: resolveRenderableMedia(
+      settings.aboutPreviewImage,
+      settings.teacherName || ABOUT_PREVIEW_TITLE,
+    ),
   }
 }
 
@@ -405,17 +415,29 @@ export function resolveRecordingsCopy(settings: SiteContentSettings): Recordings
     eyebrow: firstNonEmpty(settings.recordingsEyebrow, RECORDINGS_EYEBROW) || RECORDINGS_EYEBROW,
     title: firstNonEmpty(settings.recordingsTitle, RECORDINGS_TITLE) || RECORDINGS_TITLE,
     description:
-      firstNonEmpty(settings.recordingsDescription, RECORDINGS_DESCRIPTION) || RECORDINGS_DESCRIPTION,
-    buttonLabel: firstNonEmpty(settings.recordingsButtonLabel, RECORDINGS_BUTTON) || RECORDINGS_BUTTON,
+      firstNonEmpty(settings.recordingsDescription, RECORDINGS_DESCRIPTION) ||
+      RECORDINGS_DESCRIPTION,
+    buttonLabel:
+      firstNonEmpty(settings.recordingsButtonLabel, RECORDINGS_BUTTON) || RECORDINGS_BUTTON,
     buttonHref: button.href,
     buttonExternal: button.external,
     emptyBehavior: settings.recordingsEmptyBehavior === 'hide' ? 'hide' : 'message',
     emptyMessage:
       firstNonEmpty(settings.recordingsEmptyMessage, RECORDINGS_EMPTY_MESSAGE) ||
       RECORDINGS_EMPTY_MESSAGE,
-    pageTitle: firstNonEmpty(settings.recordingsPageTitle, RECORDINGS_PAGE_TITLE) || RECORDINGS_PAGE_TITLE,
-    pageIntro: firstNonEmpty(settings.recordingsPageIntro, RECORDINGS_PAGE_INTRO) || RECORDINGS_PAGE_INTRO,
+    pageTitle:
+      firstNonEmpty(settings.recordingsPageTitle, RECORDINGS_PAGE_TITLE) || RECORDINGS_PAGE_TITLE,
+    pageIntro:
+      firstNonEmpty(settings.recordingsPageIntro, RECORDINGS_PAGE_INTRO) || RECORDINGS_PAGE_INTRO,
   }
+}
+
+export function resolveHeroEyebrow(settings: { heroEyebrow?: string | null }): string {
+  return firstNonEmpty(settings.heroEyebrow, HERO_EYEBROW_FALLBACK) || HERO_EYEBROW_FALLBACK
+}
+
+export function shouldShowHomePricing(settings: { showHomePricing?: boolean | null }): boolean {
+  return settings.showHomePricing !== false
 }
 
 export function shouldShowHomeRecordings(copy: RecordingsCopy, hasVideos: boolean): boolean {
@@ -450,19 +472,33 @@ export function resolveAboutPage(settings: SiteContentSettings): AboutPageConten
       item.caption || settings.teacherName || ABOUT_PREVIEW_TITLE,
     )
     if (!image) return []
-    return [{ ...image, id: item.id || `about-photo-${index}`, caption: item.caption?.trim() || undefined }]
+    return [
+      {
+        ...image,
+        id: item.id || `about-photo-${index}`,
+        caption: item.caption?.trim() || undefined,
+      },
+    ]
   })
 
   const sections = (settings.aboutSections ?? []).flatMap((section, index) => {
     if (section.active === false) return []
     const heading = section.heading?.trim()
     if (!heading && !section.body) return []
-    return [{ id: section.id || `about-section-${index}`, heading: heading || undefined, body: section.body }]
+    return [
+      {
+        id: section.id || `about-section-${index}`,
+        heading: heading || undefined,
+        body: section.body,
+      },
+    ]
   })
 
   return {
     eyebrow: firstNonEmpty(settings.aboutEyebrow, ABOUT_EYEBROW) || ABOUT_EYEBROW,
-    title: firstNonEmpty(settings.aboutHeading, settings.teacherName, ABOUT_PREVIEW_TITLE) || ABOUT_PREVIEW_TITLE,
+    title:
+      firstNonEmpty(settings.aboutHeading, settings.teacherName, ABOUT_PREVIEW_TITLE) ||
+      ABOUT_PREVIEW_TITLE,
     intro: firstNonEmpty(settings.aboutIntro, ABOUT_INTRO) || ABOUT_INTRO,
     biography: settings.teacherBiography,
     biographyFallback: settings.teacherBiography ? [] : ABOUT_BIO_FALLBACK,
@@ -475,7 +511,8 @@ export function resolveAboutPage(settings: SiteContentSettings): AboutPageConten
     gallery,
     sections,
     buttons: resolveNavigation(settings.aboutButtons ?? []),
-    seoTitle: firstNonEmpty(settings.aboutSeoTitle, SEO_DEFAULTS.about.title) || SEO_DEFAULTS.about.title,
+    seoTitle:
+      firstNonEmpty(settings.aboutSeoTitle, SEO_DEFAULTS.about.title) || SEO_DEFAULTS.about.title,
     seoDescription:
       firstNonEmpty(settings.aboutSeoDescription, SEO_DEFAULTS.about.description) ||
       SEO_DEFAULTS.about.description,
@@ -498,9 +535,11 @@ export function resolveDownloadsPage(settings: SiteContentSettings): DownloadsPa
     description:
       firstNonEmpty(settings.downloadsDescription, DOWNLOADS_DESCRIPTION) || DOWNLOADS_DESCRIPTION,
     emptyMessage:
-      firstNonEmpty(settings.downloadsEmptyMessage, DOWNLOADS_EMPTY_MESSAGE) || DOWNLOADS_EMPTY_MESSAGE,
+      firstNonEmpty(settings.downloadsEmptyMessage, DOWNLOADS_EMPTY_MESSAGE) ||
+      DOWNLOADS_EMPTY_MESSAGE,
     seoTitle:
-      firstNonEmpty(settings.downloadsSeoTitle, SEO_DEFAULTS.downloads.title) || SEO_DEFAULTS.downloads.title,
+      firstNonEmpty(settings.downloadsSeoTitle, SEO_DEFAULTS.downloads.title) ||
+      SEO_DEFAULTS.downloads.title,
     seoDescription:
       firstNonEmpty(settings.downloadsSeoDescription, SEO_DEFAULTS.downloads.description) ||
       SEO_DEFAULTS.downloads.description,
@@ -525,15 +564,18 @@ export function resolveVouchersPage(settings: SiteContentSettings): VouchersPage
     showOnHomepage: settings.showVouchersSection !== false,
     eyebrow: firstNonEmpty(settings.vouchersEyebrow, VOUCHERS_EYEBROW) || VOUCHERS_EYEBROW,
     title: firstNonEmpty(settings.vouchersTitle, VOUCHERS_TITLE) || VOUCHERS_TITLE,
-    subtitle: settings.vouchersSubtitle == null ? VOUCHERS_SUBTITLE : settings.vouchersSubtitle.trim(),
+    subtitle:
+      settings.vouchersSubtitle == null ? VOUCHERS_SUBTITLE : settings.vouchersSubtitle.trim(),
     description:
       firstNonEmpty(settings.vouchersDescription, VOUCHERS_DESCRIPTION) || VOUCHERS_DESCRIPTION,
     buttonLabel: firstNonEmpty(settings.vouchersButtonLabel, VOUCHERS_BUTTON) || VOUCHERS_BUTTON,
     image: resolveRenderableMedia(settings.vouchersImage, VOUCHERS_TITLE),
     emptyMessage:
-      firstNonEmpty(settings.vouchersEmptyMessage, VOUCHERS_EMPTY_MESSAGE) || VOUCHERS_EMPTY_MESSAGE,
+      firstNonEmpty(settings.vouchersEmptyMessage, VOUCHERS_EMPTY_MESSAGE) ||
+      VOUCHERS_EMPTY_MESSAGE,
     seoTitle:
-      firstNonEmpty(settings.vouchersSeoTitle, SEO_DEFAULTS.vouchers.title) || SEO_DEFAULTS.vouchers.title,
+      firstNonEmpty(settings.vouchersSeoTitle, SEO_DEFAULTS.vouchers.title) ||
+      SEO_DEFAULTS.vouchers.title,
     seoDescription:
       firstNonEmpty(settings.vouchersSeoDescription, SEO_DEFAULTS.vouchers.description) ||
       SEO_DEFAULTS.vouchers.description,
@@ -542,8 +584,11 @@ export function resolveVouchersPage(settings: SiteContentSettings): VouchersPage
 
 export function resolveFooterNote(settings: SiteContentSettings): string {
   return (
-    firstNonEmpty(settings.footerNote, settings.siteDescription, 'Indywidualne lekcje gry na gitarze akustycznej.') ||
-    'Indywidualne lekcje gry na gitarze akustycznej.'
+    firstNonEmpty(
+      settings.footerNote,
+      settings.siteDescription,
+      'Indywidualne lekcje gry na gitarze akustycznej.',
+    ) || 'Indywidualne lekcje gry na gitarze akustycznej.'
   )
 }
 
@@ -565,6 +610,7 @@ const TEXT_DEFAULTS: Array<[keyof SiteContentSettings, string]> = [
   ['recordingsEmptyMessage', RECORDINGS_EMPTY_MESSAGE],
   ['recordingsPageTitle', RECORDINGS_PAGE_TITLE],
   ['recordingsPageIntro', RECORDINGS_PAGE_INTRO],
+  ['heroEyebrow', HERO_EYEBROW_FALLBACK],
   ['aboutEyebrow', ABOUT_EYEBROW],
   ['aboutIntro', ABOUT_INTRO],
   ['teacherExperienceHeading', EXPERIENCE_HEADING],
@@ -614,6 +660,7 @@ export function buildInitialContentPatch(
   if (current.showAboutPreview == null) patch.showAboutPreview = true
   if (current.showWhySection == null) patch.showWhySection = true
   if (current.showRecordingsSection == null) patch.showRecordingsSection = true
+  if (current.showHomePricing == null) patch.showHomePricing = true
   if (current.showVouchersSection == null) patch.showVouchersSection = true
   if (current.recordingsEmptyBehavior == null) patch.recordingsEmptyBehavior = 'message'
   if (current.vouchersSubtitle == null) patch.vouchersSubtitle = VOUCHERS_SUBTITLE

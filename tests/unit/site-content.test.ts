@@ -9,7 +9,11 @@ import {
   VOUCHERS_SUBTITLE,
   WHY_DESCRIPTION,
   buildInitialContentPatch,
+  ABOUT_INTRO,
+  HERO_EYEBROW_FALLBACK,
   resolveAboutPage,
+  resolveHeroEyebrow,
+  shouldShowHomePricing,
   resolveAboutPreview,
   resolveMenuCta,
   resolveNavigation,
@@ -44,8 +48,20 @@ describe('menu nawigacyjne', () => {
 
   it('dodaje, usuwa i zmienia kolejność pozycji', () => {
     const items = [
-      { id: 'b', label: 'Kontakt', linkType: 'internal' as const, internalPath: '/kontakt', active: true },
-      { id: 'a', label: 'O mnie', linkType: 'internal' as const, internalPath: '/o-mnie', active: true },
+      {
+        id: 'b',
+        label: 'Kontakt',
+        linkType: 'internal' as const,
+        internalPath: '/kontakt',
+        active: true,
+      },
+      {
+        id: 'a',
+        label: 'O mnie',
+        linkType: 'internal' as const,
+        internalPath: '/o-mnie',
+        active: true,
+      },
     ]
 
     expect(resolveNavigation(items).map((item) => item.label)).toEqual(['Kontakt', 'O mnie'])
@@ -66,9 +82,9 @@ describe('menu nawigacyjne', () => {
       '/do-pobrania',
     ])
 
-    expect(resolveNavigation(items.filter((item) => item.id !== 'b')).map((item) => item.label)).toEqual([
-      'O mnie',
-    ])
+    expect(
+      resolveNavigation(items.filter((item) => item.id !== 'b')).map((item) => item.label),
+    ).toEqual(['O mnie'])
   })
 
   it('ukrywa nieaktywną pozycję bez usuwania jej z konfiguracji', () => {
@@ -115,7 +131,12 @@ describe('menu nawigacyjne', () => {
 
     const live = DEFAULT_NAVIGATION.map((item) =>
       item.label === 'Kursy'
-        ? { ...item, active: true, externalUrl: 'https://kursy.example.com/panel', openInNewTab: true }
+        ? {
+            ...item,
+            active: true,
+            externalUrl: 'https://kursy.example.com/panel',
+            openInNewTab: true,
+          }
         : item,
     )
     const kursy = resolveNavigation(live).find((item) => item.label === 'Kursy')
@@ -140,7 +161,12 @@ describe('menu nawigacyjne', () => {
 
     expect(
       resolveMenuCta({
-        navCta: { label: 'Umów lekcję', active: false, linkType: 'internal', internalPath: '/kontakt' },
+        navCta: {
+          label: 'Umów lekcję',
+          active: false,
+          linkType: 'internal',
+          internalPath: '/kontakt',
+        },
       }),
     ).toBeNull()
   })
@@ -219,6 +245,8 @@ describe('sekcje strony', () => {
 
     expect(page.title).toBe('Jacek Krakowski')
     expect(page.intro).toBe('Nauczyciel gry na gitarze akustycznej.')
+    expect(resolveAboutPage({ aboutIntro: 'Nowy podtytuł.' }).intro).toBe('Nowy podtytuł.')
+    expect(resolveAboutPage({ aboutIntro: '   ' }).intro).toBe(ABOUT_INTRO)
     expect(page.experience).toBeUndefined()
     expect(page.method).toBeUndefined()
     expect(page.biographyFallback.join(' ')).not.toMatch(/CMS|panelu administracyjnego/)
@@ -240,6 +268,8 @@ describe('zachowanie istniejących danych', () => {
       showAboutPreview: true,
       showWhySection: true,
       showRecordingsSection: false,
+      showHomePricing: true,
+      heroEyebrow: HERO_EYEBROW_FALLBACK,
       recordingsEmptyBehavior: 'hide',
       aboutPreviewEyebrow: 'O nauczycielu',
       aboutPreviewTitle: 'Jacek Krakowski',
@@ -296,5 +326,22 @@ describe('zachowanie istniejących danych', () => {
     expect(patch?.whyPoints).toEqual(DEFAULT_WHY_POINTS)
     expect(patch?.aboutPreviewLead).toBe(ABOUT_PREVIEW_LEAD)
     expect(patch?.showRecordingsSection).toBe(true)
+    expect(patch?.showHomePricing).toBe(true)
+    expect(patch?.heroEyebrow).toBe(HERO_EYEBROW_FALLBACK)
+    expect(patch).not.toHaveProperty('heroHeading')
+  })
+})
+
+describe('nadtytuł hero i widoczność cennika', () => {
+  it('podmienia nadtytuł i wraca do dotychczasowego tekstu, gdy pole jest puste', () => {
+    expect(resolveHeroEyebrow({ heroEyebrow: 'Inny nadtytuł' })).toBe('Inny nadtytuł')
+    expect(resolveHeroEyebrow({ heroEyebrow: '  ' })).toBe(HERO_EYEBROW_FALLBACK)
+    expect(resolveHeroEyebrow({})).toBe('Lekcje gitary akustycznej')
+  })
+
+  it('ukrywa cennik na stronie głównej tylko po jawnym wyłączeniu', () => {
+    expect(shouldShowHomePricing({})).toBe(true)
+    expect(shouldShowHomePricing({ showHomePricing: true })).toBe(true)
+    expect(shouldShowHomePricing({ showHomePricing: false })).toBe(false)
   })
 })

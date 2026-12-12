@@ -14,6 +14,7 @@ import {
   DOWNLOADS_EMPTY_MESSAGE,
   DOWNLOADS_EYEBROW,
   DOWNLOADS_TITLE,
+  HERO_EYEBROW_FALLBACK,
   HERO_HEADING_FALLBACK,
   VOUCHERS_BUTTON,
   VOUCHERS_DESCRIPTION,
@@ -116,7 +117,10 @@ export function navigationFields(): Field[] {
           required: true,
         },
         ...linkTargetFields(),
-        visibilityCheckbox('Aktywna', `${activeDescription} Odznacz, aby ukryć pozycję bez jej usuwania.`),
+        visibilityCheckbox(
+          'Aktywna',
+          `${activeDescription} Odznacz, aby ukryć pozycję bez jej usuwania.`,
+        ),
       ],
     },
     {
@@ -124,7 +128,8 @@ export function navigationFields(): Field[] {
       type: 'group',
       label: 'Przycisk w menu',
       admin: {
-        description: 'Przycisk po prawej stronie menu. Domyślnie „Umów lekcję” prowadzi do strony Kontakt.',
+        description:
+          'Przycisk po prawej stronie menu. Domyślnie „Umów lekcję” prowadzi do strony Kontakt.',
       },
       fields: [
         {
@@ -133,7 +138,10 @@ export function navigationFields(): Field[] {
           label: 'Tekst przycisku',
           defaultValue: DEFAULT_NAV_CTA.label || 'Umów lekcję',
         },
-        visibilityCheckbox('Pokazuj przycisk', 'Odznacz, aby schować przycisk bez usuwania jego treści.'),
+        visibilityCheckbox(
+          'Pokazuj przycisk',
+          'Odznacz, aby schować przycisk bez usuwania jego treści.',
+        ),
         ...linkTargetFields({ internalPath: '/kontakt' }),
       ],
     },
@@ -147,6 +155,16 @@ export function homepageFields(): Field[] {
       label: 'Sekcja powitalna',
       admin: { initCollapsed: false },
       fields: [
+        {
+          name: 'heroEyebrow',
+          type: 'text',
+          label: 'Nadtytuł',
+          defaultValue: HERO_EYEBROW_FALLBACK,
+          admin: {
+            description:
+              'Mały tekst nad głównym nagłówkiem sekcji powitalnej. Na stronie jest wyświetlany wielkimi literami, tak jak dotychczas. Puste pole przywraca dotychczasowy nadtytuł.',
+          },
+        },
         {
           name: 'heroHeading',
           type: 'textarea',
@@ -170,7 +188,8 @@ export function homepageFields(): Field[] {
           label: 'Tekst przycisku',
           defaultValue: 'Umów lekcję',
           admin: {
-            description: 'Przycisk w sekcji powitalnej. Przycisk w menu ustawiasz w zakładce Nawigacja.',
+            description:
+              'Przycisk w sekcji powitalnej. Przycisk w menu ustawiasz w zakładce Nawigacja.',
           },
         },
       ],
@@ -282,8 +301,28 @@ export function homepageFields(): Field[] {
           fields: [
             { name: 'title', type: 'text', label: 'Tytuł', required: true },
             { name: 'text', type: 'textarea', label: 'Tekst', required: true },
-            visibilityCheckbox('Aktywny', `${activeDescription} Odznacz, aby ukryć element bez usuwania.`),
+            visibilityCheckbox(
+              'Aktywny',
+              `${activeDescription} Odznacz, aby ukryć element bez usuwania.`,
+            ),
           ],
+        },
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: 'Sekcja cennika',
+      admin: { initCollapsed: false },
+      fields: [
+        {
+          name: 'showHomePricing',
+          type: 'checkbox',
+          label: 'Wyświetlaj cennik na stronie głównej',
+          defaultValue: true,
+          admin: {
+            description:
+              'Odznacz, aby ukryć całą sekcję cennika na stronie głównej: nagłówek, karty i odstępy. Ceny zostają w kolekcji Cennik i nadal można je edytować. Strona /cennik się nie zmienia. Zaznacz ponownie, aby przywrócić sekcję z zapisanymi cenami.',
+          },
         },
       ],
     },
@@ -297,7 +336,9 @@ export function homepageFields(): Field[] {
           type: 'checkbox',
           label: 'Pokazuj sekcję na stronie głównej',
           defaultValue: true,
-          admin: { description: 'Odznacz, aby ukryć całą sekcję, także gdy nagrania już są dodane.' },
+          admin: {
+            description: 'Odznacz, aby ukryć całą sekcję, także gdy nagrania już są dodane.',
+          },
         },
         {
           name: 'recordingsEyebrow',
@@ -410,7 +451,9 @@ export function homepageFields(): Field[] {
           type: 'upload',
           relationTo: 'media',
           label: 'Grafika sekcji',
-          admin: { description: 'Opcjonalna grafika obok tekstu sekcji. Puste pole zostawia sam tekst.' },
+          admin: {
+            description: 'Opcjonalna grafika obok tekstu sekcji. Puste pole zostawia sam tekst.',
+          },
         },
         {
           name: 'vouchersButtonLabel',
@@ -424,7 +467,10 @@ export function homepageFields(): Field[] {
           type: 'textarea',
           label: 'Komunikat, gdy nie ma voucherów',
           defaultValue: VOUCHERS_EMPTY_MESSAGE,
-          admin: { description: 'Tekst na stronie /vouchery, gdy żaden voucher nie jest opublikowany i aktywny.' },
+          admin: {
+            description:
+              'Tekst na stronie /vouchery, gdy żaden voucher nie jest opublikowany i aktywny.',
+          },
         },
         {
           name: 'vouchersSeoTitle',
@@ -482,15 +528,20 @@ export function aboutFields(): Field[] {
     {
       name: 'aboutIntro',
       type: 'textarea',
-      label: 'Wstęp',
+      label: 'Podtytuł',
       defaultValue: ABOUT_INTRO,
+      admin: {
+        description:
+          'Tekst wyświetlany bezpośrednio pod głównym nagłówkiem strony O mnie. Puste pole przywraca dotychczasowe zdanie.',
+      },
     },
     {
       name: 'teacherBiography',
       type: 'richText',
       label: 'Biografia',
       admin: {
-        description: 'Główny tekst strony O mnie. Zostaw puste, aby pokazać dotychczasowy krótki wstęp.',
+        description:
+          'Główny tekst strony O mnie. Zostaw puste, aby pokazać dotychczasowy krótki wstęp.',
       },
     },
     {
@@ -504,7 +555,8 @@ export function aboutFields(): Field[] {
       type: 'richText',
       label: 'Doświadczenie',
       admin: {
-        description: 'Puste pole ukrywa tę część strony. Nie dodawaj treści, których nie chcesz publikować.',
+        description:
+          'Puste pole ukrywa tę część strony. Nie dodawaj treści, których nie chcesz publikować.',
       },
     },
     {

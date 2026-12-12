@@ -4,6 +4,11 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { POST as graphqlPost } from '../../src/app/(payload)/api/graphql/route'
 
 import config from '../../src/payload.config'
+import {
+  resolveAboutPage,
+  resolveHeroEyebrow,
+  shouldShowHomePricing,
+} from '../../src/lib/site-content'
 import { seedTestUser } from '../helpers/seedUser'
 
 describe('CMS — dostęp i treści', () => {
@@ -175,6 +180,119 @@ describe('CMS — dostęp i treści', () => {
       overrideAccess: true,
       context: { disableRevalidate: true },
     })
+  })
+
+  it('zapisuje nadtytuł, podtytuł i ukrycie cennika bez kasowania cen', async () => {
+    const { payload, user } = await seedTestUser()
+    const before = await payload.findGlobal({
+      slug: 'site-settings',
+      depth: 0,
+      overrideAccess: true,
+    })
+    const planName = `Lekcja ukrytego cennika ${Date.now()}`
+    let planId: number | undefined
+
+    try {
+      await expect(
+        payload.updateGlobal({
+          slug: 'site-settings',
+          data: {
+            heroEyebrow: 'Nowy nadtytuł',
+            aboutIntro: 'Nowy podtytuł.',
+            showHomePricing: false,
+          },
+          overrideAccess: false,
+          context: { disableRevalidate: true },
+        }),
+      ).rejects.toThrow()
+
+      const hidden = await payload.updateGlobal({
+        slug: 'site-settings',
+        data: {
+          heroEyebrow: 'Nowy nadtytuł',
+          aboutIntro: 'Nowy podtytuł.',
+          showHomePricing: false,
+        },
+        user,
+        overrideAccess: false,
+        context: { disableRevalidate: true },
+      })
+
+      expect(hidden.heroEyebrow).toBe('Nowy nadtytuł')
+      expect(resolveHeroEyebrow(hidden)).toBe('Nowy nadtytuł')
+      expect(hidden.aboutIntro).toBe('Nowy podtytuł.')
+      expect(resolveAboutPage(hidden).intro).toBe('Nowy podtytuł.')
+      expect(hidden.showHomePricing).toBe(false)
+      expect(shouldShowHomePricing(hidden)).toBe(false)
+
+      const plan = await payload.create({
+        collection: 'pricing-plans',
+        data: {
+          name: planName,
+          slug: `lekcja-ukrytego-cennika-${Date.now()}`,
+          priceAmount: 11100,
+          currency: 'PLN',
+          type: 'single',
+          durationMinutes: 45,
+          active: true,
+          displayOrder: 99,
+        },
+        user,
+        overrideAccess: false,
+        context: { disableRevalidate: true },
+      })
+      planId = plan.id
+
+      const edited = await payload.update({
+        collection: 'pricing-plans',
+        id: plan.id,
+        data: { priceAmount: 22200 },
+        user,
+        overrideAccess: false,
+        context: { disableRevalidate: true },
+      })
+      expect(edited.priceAmount).toBe(22200)
+      expect(edited.name).toBe(planName)
+
+      const visible = await payload.updateGlobal({
+        slug: 'site-settings',
+        data: { showHomePricing: true },
+        user,
+        overrideAccess: false,
+        context: { disableRevalidate: true },
+      })
+      expect(visible.showHomePricing).toBe(true)
+      expect(shouldShowHomePricing(visible)).toBe(true)
+      expect(visible.heroEyebrow).toBe('Nowy nadtytuł')
+      expect(visible.aboutIntro).toBe('Nowy podtytuł.')
+
+      const kept = await payload.findByID({
+        collection: 'pricing-plans',
+        id: plan.id,
+        overrideAccess: true,
+      })
+      expect(kept.priceAmount).toBe(22200)
+      expect(kept.name).toBe(planName)
+    } finally {
+      if (planId) {
+        await payload.delete({
+          collection: 'pricing-plans',
+          id: planId,
+          overrideAccess: true,
+          context: { disableRevalidate: true },
+        })
+      }
+      await payload.updateGlobal({
+        slug: 'site-settings',
+        data: {
+          heroEyebrow: before.heroEyebrow ?? null,
+          aboutIntro: before.aboutIntro ?? null,
+          showHomePricing: before.showHomePricing !== false,
+        },
+        overrideAccess: true,
+        context: { disableRevalidate: true },
+      })
+    }
   })
 
   it('nie pokazuje szkicu ani nieaktywnego vouchera publicznie', async () => {

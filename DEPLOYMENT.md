@@ -110,6 +110,7 @@ Migracje w repo:
 - `src/migrations/20261115_125220_add_site_logos.ts` — pola logo w ustawieniach
 - `src/migrations/20261115_144144_add_media_r2_storage_fields.ts` — kolumny R2/S3 w `media` (`prefix`, `_objectkey`)
 - `src/migrations/20261210_172533_thumbnails_and_vouchers.ts` — miniatury materiałów, kolekcja voucherów, teksty sekcji. Nie zmienia istniejących nagłówków i nie kasuje plików.
+- `src/migrations/20261212_193348_owner_feedback_copy.ts` — nadtytuł sekcji powitalnej i przełącznik cennika na stronie głównej. Nie zmienia zapisanych cen. Pusty podtytuł strony O mnie uzupełnia dotychczasowym zdaniem; niepusty tekst zostaje.
 
 Bezpieczeństwo: nigdy `migrate:fresh` / `migrate:reset` / `migrate:refresh` na produkcji.
 
@@ -217,3 +218,9 @@ Pełne wycofanie schematu wymaga wcześniejszego backupu i osobnej zgody:
 2. Odtwórz bazę z backupu zrobionego przed migracją.
 3. Wdróż poprzedni obraz.
 4. Plików oryginalnych w R2 ta migracja nie usuwa. Miniatury WebP dodane po wdrożeniu zostają w R2, dopóki nie usuniesz ich ręcznie z kolekcji Media.
+
+## Wydanie: nadtytuły i widoczność cennika
+
+Migracja `20261212_193348_owner_feedback_copy` dodaje `hero_eyebrow` i `show_home_pricing` oraz uzupełnia pusty `about_intro` dotychczasowym zdaniem. Nie zmienia tabeli `pricing_plans` ani niepustego podtytułu.
+
+Rollback tej zmiany: wdróż poprzedni obraz i zostaw nowe kolumny. Stary kod ich nie czyta, więc cennik na stronie głównej znów jest zawsze widoczny, a ceny zostają. `migrate:down` usuwa te dwie kolumny razem z już zapisanym nadtytułem — nie używaj go jako zwykłego wycofania.

@@ -924,6 +924,10 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface SiteSetting {
   id: number;
   /**
+   * Mały tekst nad głównym nagłówkiem sekcji powitalnej. Na stronie jest wyświetlany wielkimi literami, tak jak dotychczas. Puste pole przywraca dotychczasowy nadtytuł.
+   */
+  heroEyebrow?: string | null;
+  /**
    * Nowa linia w tekście tworzy drugą linię nagłówka. Tekst jest pokazywany tak, jak go wpiszesz — bez zamiany na wielkie litery.
    */
   heroHeading?: string | null;
@@ -976,6 +980,10 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Odznacz, aby ukryć całą sekcję cennika na stronie głównej: nagłówek, karty i odstępy. Ceny zostają w kolekcji Cennik i nadal można je edytować. Strona /cennik się nie zmienia. Zaznacz ponownie, aby przywrócić sekcję z zapisanymi cenami.
+   */
+  showHomePricing?: boolean | null;
   /**
    * Odznacz, aby ukryć całą sekcję, także gdy nagrania już są dodane.
    */
@@ -1042,6 +1050,9 @@ export interface SiteSetting {
    * Jeśli puste, używane jest imię i nazwisko.
    */
   aboutHeading?: string | null;
+  /**
+   * Tekst wyświetlany bezpośrednio pod głównym nagłówkiem strony O mnie. Puste pole przywraca dotychczasowe zdanie.
+   */
   aboutIntro?: string | null;
   /**
    * Główny tekst strony O mnie. Zostaw puste, aby pokazać dotychczasowy krótki wstęp.
@@ -1280,6 +1291,7 @@ export interface SiteSetting {
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
+  heroEyebrow?: T;
   heroHeading?: T;
   heroDescription?: T;
   heroCTA?: T;
@@ -1303,6 +1315,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         active?: T;
         id?: T;
       };
+  showHomePricing?: T;
   showRecordingsSection?: T;
   recordingsEyebrow?: T;
   recordingsTitle?: T;

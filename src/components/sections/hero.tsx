@@ -7,7 +7,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { Container } from '@/components/ui/container'
 import { Reveal } from '@/components/ui/reveal'
 import { getMediaImageSrc } from '@/lib/media'
-import { HERO_HEADING_FALLBACK } from '@/lib/site-content'
+import { HERO_HEADING_FALLBACK, resolveHeroEyebrow } from '@/lib/site-content'
 import { cn } from '@/lib/utils'
 import type { Media, SiteSetting } from '@/payload-types'
 
@@ -27,9 +27,7 @@ function resolveHeroImage(settings: SiteSetting): {
   if (cmsUrl && typeof cmsPhoto === 'object' && cmsPhoto) {
     return {
       src: cmsUrl,
-      alt:
-        cmsPhoto.alt ||
-        `${settings.teacherName || 'Jacek Krakowski'} — nauczyciel gitary`,
+      alt: cmsPhoto.alt || `${settings.teacherName || 'Jacek Krakowski'} — nauczyciel gitary`,
       width: cmsPhoto.width || LOCAL_HERO_WIDTH,
       height: cmsPhoto.height || LOCAL_HERO_HEIGHT,
       useNextImage: true,
@@ -70,6 +68,7 @@ function resolveHeroImage(settings: SiteSetting): {
 }
 
 export function Hero({ settings }: { settings: SiteSetting }) {
+  const eyebrow = resolveHeroEyebrow(settings)
   const heading = settings.heroHeading || HERO_HEADING_FALLBACK
   const description =
     settings.heroDescription ||
@@ -83,7 +82,7 @@ export function Hero({ settings }: { settings: SiteSetting }) {
       <Container className="grid items-center gap-10 py-10 md:py-14 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-2 lg:gap-16 lg:py-16">
         <Reveal className="relative z-10 max-w-xl">
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-            Lekcje gitary akustycznej
+            {eyebrow}
           </p>
           <h1 className="text-[2.1rem] font-bold leading-[0.95] tracking-tight text-foreground sm:text-5xl lg:text-6xl xl:text-[4.25rem]">
             {lines.map((line) => (
@@ -122,7 +121,9 @@ export function Hero({ settings }: { settings: SiteSetting }) {
           ) : (
             <div className="flex aspect-[3/2] w-full max-w-xl items-end bg-[radial-gradient(circle_at_60%_30%,#2a2a2a,transparent_55%),linear-gradient(180deg,#191919,#111111)] p-8">
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-accent">Zdjęcie nauczyciela</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-accent">
+                  Zdjęcie nauczyciela
+                </p>
                 <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
                   Zdjęcie pojawi się tutaj wkrótce.
                 </p>

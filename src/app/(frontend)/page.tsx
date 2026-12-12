@@ -22,7 +22,15 @@ import {
   getLatestPosts,
   getSiteSettings,
 } from '@/lib/queries'
-import { resolveAboutPreview, resolveRecordingsCopy, resolveVouchersPage, resolveWhySection, shouldShowHomeRecordings, type SiteContentSettings } from '@/lib/site-content'
+import {
+  resolveAboutPreview,
+  resolveRecordingsCopy,
+  resolveVouchersPage,
+  resolveWhySection,
+  shouldShowHomePricing,
+  shouldShowHomeRecordings,
+  type SiteContentSettings,
+} from '@/lib/site-content'
 import {
   buildOrganizationJsonLd,
   buildPersonJsonLd,
@@ -75,7 +83,7 @@ export default async function HomePage() {
       <OffersGrid offers={offers} />
       <VouchersSection content={vouchersSection} vouchers={vouchers} />
       {why ? <WhySection content={why} /> : null}
-      <PricingGrid plans={plans} />
+      {shouldShowHomePricing(content) ? <PricingGrid plans={plans} /> : null}
       {shouldShowHomeRecordings(recordings, videos.length > 0) ? (
         <VideosGrid
           videos={videos}

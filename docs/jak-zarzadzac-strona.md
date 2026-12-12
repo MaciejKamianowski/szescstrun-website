@@ -100,7 +100,7 @@ Na końcu kliknij **Zapisz**.
    - **Imię i nazwisko**
    - **Nadtytuł strony O mnie**
    - **Nagłówek strony O mnie**
-   - **Wstęp**
+   - **Podtytuł** — zdanie bezpośrednio pod nagłówkiem, obecnie „Nauczyciel gry na gitarze akustycznej.”
    - **Biografia**
    - **Doświadczenie** i jego nagłówek
    - **Metoda nauczania** i jej nagłówek
@@ -156,6 +156,7 @@ Teksty tej sekcji („Nagrania”, „Posłuchaj i zobacz”, przycisk „Wszyst
   - **Gdy nie ma jeszcze nagrań** — wybierz **Ukryj całą sekcję** albo **Pokaż własny komunikat**
   - komunikat wpisz w **Komunikat pustej sekcji**, na przykład „Pierwsze nagrania już wkrótce”
 - Materiały: nie dodawaj pliku albo odznacz **Aktywny**. Komunikat dla gości jest w zakładce **Do pobrania**.
+- Cennik na stronie głównej: **Ustawienia strony** → **Strona główna** → **Sekcja cennika** → odznacz **Wyświetlaj cennik na stronie głównej**. Znika cała sekcja, razem z nagłówkiem i odstępem. Ceny zostają w **Treści** → **Cennik** i nadal można je zmieniać. Strona `/cennik` oraz pozycja w menu się nie zmieniają. Ponowne zaznaczenie przywraca sekcję z zapisanymi cenami.
 
 ## 11. Jak publikować zmiany
 
@@ -203,6 +204,8 @@ Nieskończone możliwości.
 ```
 
 To pole jest w **Ustawienia strony** → **Strona główna** → **Sekcja powitalna** → **Nagłówek**. Nowa linia robi drugą linię na stronie. Nie zmieniaj w ten sposób skrótów ani nazwy, którą celowo chcesz zostawić wielkimi literami.
+
+Nadtytuł nad tym nagłówkiem („Lekcje gitary akustycznej”) zmienisz w tym samym miejscu, w polu **Nadtytuł**. Na stronie jest pisany wielkimi literami. Wpisz go zwykłą pisownią, na przykład „Lekcje gitary akustycznej”.
 
 ## 15. Jak utworzyć voucher prezentowy
 
